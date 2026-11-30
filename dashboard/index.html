@@ -9,18 +9,21 @@
 <body>
 <header class="top">
   <div>
-    <h1>Token Radar</h1>
-    <p class="sub">Pre-token protocols, ranked by what their token would be worth if the record stayed as it is.</p>
+    <p class="kicker">Token Radar &middot; radar-3</p>
+    <h1>What would the token be worth?</h1>
+    <p class="sub">Every clean pre-token protocol, ranked by an implied value priced off the tokens that already trade. A protocol records no token &mdash; that record is not proof it has none.</p>
   </div>
   <div class="chips" id="chips"></div>
 </header>
+<section class="spotlight" id="spotlight" aria-label="Top three protocols"></section>
 <section class="model" id="model"></section>
-<nav class="tabs">
-  <button id="tab-board" class="tab on" type="button">Board</button>
+<nav class="tabs" aria-label="Token status">
+  <button id="tab-board" class="tab on" type="button">Pre-token board</button>
   <button id="tab-live" class="tab" type="button">Live tokens</button>
+  <label class="watch"><input id="watch-only" type="checkbox"> Watchlist only</label>
 </nav>
 <div class="controls">
-  <input id="q" type="search" placeholder="Search name or slug" aria-label="Search protocols">
+  <input id="q" type="search" placeholder="Search name, slug, category or chain" aria-label="Search protocols">
   <select id="cat" aria-label="Filter by category"></select>
   <select id="chain" aria-label="Filter by chain"></select>
   <select id="sort" aria-label="Sort board">
@@ -28,9 +31,10 @@
     <option value="tvl">Sort: TVL</option>
     <option value="growth">Sort: 7-day growth</option>
     <option value="age">Sort: age</option>
+    <option value="name">Sort: name</option>
   </select>
 </div>
-<section id="detail"></section>
+<section id="detail" aria-live="polite"></section>
 <main>
   <table id="board">
     <thead><tr>

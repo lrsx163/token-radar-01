@@ -1,41 +1,84 @@
-:root{--bg:#0b1220;--panel:#111c30;--panel2:#16233c;--line:#22345a;--text:#e6edf7;--muted:#8fa3bd;--accent:#2dd4bf;--amber:#fbbf24;--red:#f87171;--green:#4ade80}
+/* Token Radar, radar-3 theme: warm paper, deep teal ink, one amber accent.
+   Light, serif headlines, tabular numbers in the table. No network, no font
+   downloads: the serif is the reader's own Georgia stack. */
+:root{
+  --bg:#faf7f0; --panel:#fffdf8; --panel2:#f1ece1; --line:#e3dccb; --line2:#d3c9b2;
+  --text:#1c2b28; --muted:#5d6d68; --accent:#0f766e; --accent-ink:#ffffff;
+  --amber:#b45309; --red:#b3261e; --green:#0f766e; --gold:#f59e0b;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.top{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end;padding:24px 28px 8px}
-h1{margin:0;font-size:30px;letter-spacing:-.5px}
-.sub{margin:4px 0 0;color:var(--muted);max-width:640px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.01em}
+h1{margin:6px 0 0;font-size:34px;line-height:1.1}
+h2{margin:0;font-size:22px}
+h3{margin:0;font-size:17px}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:flex-end;max-width:1240px;margin:0 auto;padding:28px 28px 4px}
+.kicker{margin:0;color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.sub{margin:8px 0 0;color:var(--muted);max-width:640px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--muted)}
-.chip b{color:var(--text)}
-.model{margin:12px 28px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;color:var(--muted);font-size:14px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13px;color:var(--muted)}
+.chip b{color:var(--text);font-variant-numeric:tabular-nums}
+.spotlight{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1240px;margin:18px auto 0;padding:0 28px}
+.spot{background:var(--text);color:#f4efe4;border-radius:14px;padding:16px 18px}
+.spot:first-child{background:var(--accent)}
+.spot .rank{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.spot h2{margin:4px 0 2px;font-size:21px;color:#fff}
+.spot p{font-size:13px;opacity:.85}
+.spot b{font-variant-numeric:tabular-nums}
+.model{max-width:1240px;margin:16px auto 0;padding:0 28px}
+.model .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;color:var(--muted);font-size:14px}
 .model b{color:var(--text)}
-.model code{color:var(--accent);font-size:13px}
-.tabs{display:flex;gap:8px;padding:18px 28px 0}
-.tab{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:8px 16px;font-size:14px;cursor:pointer}
-.tab.on{background:var(--accent);border-color:var(--accent);color:#06251f;font-weight:700}
-.controls{display:flex;gap:10px;flex-wrap:wrap;padding:14px 28px 0}
-.controls input,.controls select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:14px}
-.controls input{flex:1;min-width:200px}
-#detail{margin:16px 28px 0}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
-.card h2{margin:0 0 4px;font-size:22px}
-.card .meta{color:var(--muted);font-size:13px;margin:0 0 12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px}
-.stat{background:var(--panel2);border-radius:8px;padding:10px 12px}
-.stat span{display:block;font-size:12px;color:var(--muted)}
-.stat b{font-size:17px}
-.steps{margin:8px 0 0;padding-left:20px}
-.steps li{margin:7px 0}
-.steps li::marker{color:var(--accent);font-weight:700}
-main{padding:16px 28px 8px}
-table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:12px;overflow:hidden}
-th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
-th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.4px;background:var(--panel2)}
+.model code{color:var(--accent);font-size:13px;overflow-wrap:anywhere}
+.tabs{display:flex;gap:10px;align-items:center;max-width:1240px;margin:0 auto;padding:18px 28px 0}
+.tab{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-size:14px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.watch{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--muted);font-size:14px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;max-width:1240px;margin:0 auto;padding:14px 28px 0}
+.controls input,.controls select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.controls input{flex:1;min-width:220px}
+#detail{max-width:1240px;margin:16px auto 0;padding:0 28px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.card h2{margin-top:4px}
+.card .sub{margin-top:4px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;margin-top:16px}
+.detail-grid div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:7px 0;font-size:14px}
+.detail-grid span{color:var(--muted)}
+.detail-grid b{font-variant-numeric:tabular-nums;text-align:right}
+.bars{margin-top:14px;display:grid;gap:8px}
+.bar-row{display:grid;grid-template-columns:150px 1fr 64px;gap:10px;align-items:center;font-size:13px}
+.bar-row span{color:var(--muted)}
+.bar-row b{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.steps{margin:16px 0 0;padding-left:22px;display:grid;gap:10px}
+.steps li{padding-left:4px}
+.steps b{display:block;font-weight:600}
+.steps .cost{color:var(--muted);font-size:13px}
+.close{float:right;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+main{max-width:1240px;margin:16px auto 0;padding:0 28px 8px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+thead th{font-size:12px;color:var(--muted);text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel2)}
+tbody td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
 tbody tr{cursor:pointer}
-tbody tr:hover{background:var(--panel2)}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-.up{color:var(--green)}.down{color:var(--red)}
-.pill{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:12px;color:var(--muted)}
-.count{color:var(--muted);font-size:13px}
-footer{padding:8px 28px 28px;color:var(--muted);font-size:13px}
-.watch{color:var(--amber);font-weight:700}
+tbody tr:hover{background:#f6f1e6}
+tbody tr.sel{background:#eef6f4}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+th.num{text-align:right}
+.name b{display:block;font-weight:650}
+.name span{color:var(--muted);font-size:12px}
+.pos{color:var(--green)} .neg{color:var(--red)}
+.badge{display:inline-block;background:#fdf0d5;color:var(--amber);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+.count{color:var(--muted);font-size:13px;margin:10px 2px 0}
+footer{max-width:1240px;margin:0 auto;padding:8px 28px 32px;color:var(--muted);font-size:13px}
+footer p{max-width:72ch}
+@media (max-width:860px){
+  .spotlight{grid-template-columns:1fr}
+  .detail-grid{grid-template-columns:1fr}
+  .top,.spotlight,.model,.tabs,.controls,#detail,main,footer{padding-left:16px;padding-right:16px}
+  h1{font-size:27px}
+  table{font-size:13px}
+}
