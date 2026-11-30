@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar: pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Token Radar</h1>
+    <p class="sub">Pre-token protocols, ranked by what their token would be worth if the record stayed as it is.</p>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+<section class="model" id="model"></section>
+<nav class="tabs">
+  <button id="tab-board" class="tab on" type="button">Board</button>
+  <button id="tab-live" class="tab" type="button">Live tokens</button>
+</nav>
+<div class="controls">
+  <input id="q" type="search" placeholder="Search name or slug" aria-label="Search protocols">
+  <select id="cat" aria-label="Filter by category"></select>
+  <select id="chain" aria-label="Filter by chain"></select>
+  <select id="sort" aria-label="Sort board">
+    <option value="implied">Sort: implied value</option>
+    <option value="tvl">Sort: TVL</option>
+    <option value="growth">Sort: 7-day growth</option>
+    <option value="age">Sort: age</option>
+  </select>
+</div>
+<section id="detail"></section>
+<main>
+  <table id="board">
+    <thead><tr>
+      <th>#</th><th>Protocol</th><th>Category</th><th>Chains</th>
+      <th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th><th class="num">Implied value</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="count" id="count"></p>
+  <table id="live" hidden>
+    <thead><tr>
+      <th>Protocol</th><th>Category</th><th>Chains</th>
+      <th class="num">TVL</th><th class="num">Market cap</th><th class="num">7d</th>
+    </tr></thead>
+    <tbody id="live-rows"></tbody>
+  </table>
+</main>
+<footer>
+  <p id="foot"></p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
