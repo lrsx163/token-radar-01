@@ -1,12 +1,9 @@
-// Token Radar dashboard, radar-3: renders window.RADAR into the board, the
-// live-token view and one protocol's detail view. No network, no framework.
-// The hash drives the view, so a screenshot can open a state directly:
-//   #detail=<slug> opens that protocol, #view=live opens live tokens,
-//   #cat=<category> filters the board, #q=<text> searches it.
-// The farm plan and the implied value are recomputed here from the same
-// figures main.ts used, so the page, board.json and the code agree: if a
-// row's recomputed value ever differed, the detail view says so in plain
-// words instead of hiding it.
+// Token Radar dashboard radar-4: renders window.RADAR into the board,
+// live-token view and detail view. No network, no framework.
+// Hash states: #detail=<slug>, #watch=1, #cat=, #chain=, #q=, #sort=, #view=live.
+// impliedOf uses the row's own peer_multiple (category median when the
+// category has n>=4 live peers, else the global median), so the page
+// recomputation matches board.json exactly; the detail view says so.
 (function () {
   var D = window.RADAR;
   if (!D) { document.body.textContent = 'No radar data.'; return; }
@@ -32,10 +29,8 @@
     return n + 'd';
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function mult(n) { return Number(n).toFixed(4); }
 
-  // The model in one function: peer multiple x TVL, growth (up at 0.6, down
-  // at 1.0), maturity from age, breadth from chain count. Same arithmetic
-  // as lib/model.ts impliedValue, with the same constants from D.model.
   function impliedOf(r) {
     var m = D.model;
     var growth = Math.min(m.growth_cap, Math.max(m.growth_floor, r.change_7d === null ? 0 : r.change_7d));
@@ -44,7 +39,7 @@
     var a = r.age_days === null ? m.unknown_age_days : r.age_days;
     var maturity = m.maturity_floor + (Math.min(Math.max(a, 0), m.maturity_days) / m.maturity_days) * m.maturity_range;
     var breadth = 1 + Math.max(0, Math.min((r.chains || []).length - 1, m.breadth_max_chains)) * m.breadth_per_chain;
-    return Math.max(1, Math.round(r.tvl_usd * D.peer_multiple * growthMult * maturity * breadth));
+    return Math.max(1, Math.round(r.tvl_usd * r.peer_multiple * growthMult * maturity * breadth));
   }
   function multipliers(r) {
     var m = D.model;
@@ -57,10 +52,11 @@
       breadth: 1 + Math.max(0, Math.min((r.chains || []).length - 1, m.breadth_max_chains)) * m.breadth_per_chain
     };
   }
+  function peerLabel(r) {
+    if (r.peer_source === 'category') return 'Peer multiple ' + mult(r.peer_multiple) + ' (' + (r.category || 'category') + ' median, n=' + r.peer_count + ')';
+    return 'Peer multiple ' + mult(r.peer_multiple) + ' (global median, n=' + r.peer_count + '; category has fewer than 4 live peers)';
+  }
 
-  // Farm plan: the same derivation board.json carries. Category, chains,
-  // TVL and age decide the action, the capital, the hold and every cost
-  // and time. No name is special-cased.
   function chainOf(p) { return p.chains && p.chains.length ? p.chains[0] : 'its main chain'; }
   function capitalFor(p) { if (p.tvl_usd >= 1e9) return 200; if (p.tvl_usd >= 1e8) return 100; return 50; }
   function holdFor(a) { if (a === null || a === undefined) return 45; if (a < 180) return 60; if (a < 365) return 45; return 30; }
@@ -79,6 +75,21 @@
     if (c.indexOf('chain') >= 0) return 'Use $' + capital + ' in ' + name + "'s own app on " + chain + ' and keep the position open.';
     return 'Deposit $' + capital + ' of USDC into ' + name + ' on ' + chain + ' and keep the position open.';
   }
+  function riskFor(p) {
+    var c = (p.category || '').toLowerCase();
+    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0) return 'Risk: collateral can be liquidated if prices fall fast, so keep a wide buffer.';
+    if (c.indexOf('dex') >= 0 || c.indexOf('leveraged farm') >= 0) return 'Risk: impermanent loss can exceed fees when the pair price moves.';
+    if (c.indexOf('staking') >= 0 || c.indexOf('restak') >= 0) return 'Risk: staked funds may be locked through an unbonding period.';
+    if (c.indexOf('yield aggregator') >= 0 || c.indexOf('yield') >= 0) return 'Risk: vault strategy and smart-contract risk can cut principal.';
+    if (c.indexOf('perpetual') >= 0 || c.indexOf('derivative') >= 0 || c.indexOf('basis') >= 0) return 'Risk: funding can flip and margin positions can be liquidated.';
+    if (c.indexOf('rwa') >= 0) return 'Risk: the issuer or redemption path may delay or block exit.';
+    if (c.indexOf('prediction') >= 0) return 'Risk: market resolution can settle against your position.';
+    if (c.indexOf('stable') >= 0) return 'Risk: a stable asset can depeg from its target price.';
+    if (c.indexOf('insurance') >= 0) return 'Risk: cover may exclude the loss you expect it to pay.';
+    if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0 || c.indexOf('asset management') >= 0) return 'Risk: curator vaults concentrate risk in chosen strategies.';
+    if (c.indexOf('chain') >= 0) return 'Risk: bridge or sequencer failure can trap funds temporarily.';
+    return 'Risk: smart-contract risk applies; size the position accordingly.';
+  }
   function stepText(t, cost, time) {
     var s = t + ' Cost: ' + cost + '. Time: ' + time + '.';
     if (s.length > 600) s = s.slice(0, 596) + '...';
@@ -92,7 +103,7 @@
       : 'Repeat the position on ' + second + ' with half the capital, $' + Math.round(capital / 2) + ', so the farm covers two chains.';
     return [
       stepText('Use a fresh wallet that holds only the funds you plan to farm, and keep its seed phrase offline.', 'under $3 of gas for the first transaction', '5 minutes'),
-      stepText(actionFor(p, capital, chain), '$' + capital + ' of capital and about $' + (capital >= 200 ? 8 : 4) + ' of gas', '15 minutes to set up'),
+      stepText(actionFor(p, capital, chain) + ' ' + riskFor(p), '$' + capital + ' of capital and about $' + (capital >= 200 ? 8 : 4) + ' of gas', '15 minutes to set up'),
       stepText(secondAction, second === null ? 'about $2 of gas' : '$' + Math.round(capital / 2) + ' of capital and about $4 of gas', '15 minutes'),
       stepText('Make one qualifying action each week, such as a deposit, a borrow, a swap or a vote.', 'about $2 of gas a week', '10 minutes a week'),
       stepText('Hold the position for at least ' + hold + ' days so the activity is counted in more than one snapshot.', 'the $' + capital + ' stays in the position', hold + ' days'),
@@ -101,7 +112,6 @@
     ];
   }
 
-  // State from the hash, so each screenshot is a plain URL state.
   var state = { view: 'board', q: '', cat: 'all', chain: 'all', sort: 'implied', watch: false, detail: null };
   function readHash() {
     var h = new URLSearchParams(location.hash.slice(1));
@@ -153,30 +163,33 @@
   function renderChips() {
     $('chips').innerHTML =
       '<span class="chip">Snapshot <b>' + esc(D.as_of) + '</b></span>' +
-      '<span class="chip">Watchlist <b>' + D.watchlist_size + ' / ' + D.watchlist_size + '</b></span>' +
+      '<span class="chip">Watchlist <b>' + D.watchlist_size + '/' + D.watchlist_size + '</b></span>' +
       '<span class="chip">Board <b>' + D.board_size + ' rows</b></span>' +
-      '<span class="chip">Peer multiple <b>' + D.peer_multiple + '</b></span>';
+      '<span class="chip">Global peer multiple <b>' + mult(D.peer_multiple) + ' (n=' + D.peer_count + ')</b></span>' +
+      '<span class="chip">Category multiples <b>' + (D.category_multiples || []).length + '</b></span>';
   }
   function renderSpotlight() {
-    $('spotlight').innerHTML = rows.slice(0, 3).map(function (r, i) {
-      return '<article class="spot"><p class="rank">Rank ' + r.rank + '</p><h2>' + esc(r.name) + '</h2>' +
-        '<p>' + esc(r.category || 'Other') + ' &middot; ' + esc((r.chains || []).slice(0, 2).join(', ') || 'one chain') + '</p>' +
-        '<p>Implied value <b>' + money(r.implied_value_usd) + '</b> on ' + money(r.tvl_usd) + ' TVL</p></article>';
+    $('spotlight').innerHTML = rows.slice(0, 3).map(function (r) {
+      return '<article class="spot"><p class="rank">Rank ' + r.rank + ' &middot; peer ' + mult(r.peer_multiple) + '</p><h2>' + esc(r.name) + '</h2>' +
+        '<p>' + esc(r.category || 'Other') + ' &middot; Implied <b>' + money(r.implied_value_usd) + '</b> (' + money(r.implied_low_usd) + '–' + money(r.implied_high_usd) + ') on ' + money(r.tvl_usd) + ' TVL</p></article>';
     }).join('');
   }
   function renderModel() {
     var m = D.model;
-    $('model').innerHTML = '<div class="card"><h2>How implied value is computed</h2>' +
-      '<p style="margin-top:6px">The peer multiple is the median market-cap / TVL ratio of the ' + D.peer_count +
-      ' live-token protocols in this snapshot whose ratio sits between ' + m.ratio_low + ' and ' + m.ratio_high +
-      ': <b>' + D.peer_multiple + '</b>. Every pre-token protocol is then priced off that market price, not a guessed multiple.</p>' +
-      '<p style="margin-top:8px"><code>implied = round( TVL &times; ' + D.peer_multiple + ' &times; growth &times; maturity &times; breadth )</code></p>' +
-      '<p style="margin-top:8px">Growth is the 7-day TVL change clamped to ' + m.growth_floor + '%..' + m.growth_cap +
-      '%, weighted ' + m.growth_weight_up + ' on the upside and ' + m.growth_weight_down + ' on the downside. Maturity is ' + m.maturity_floor +
-      ' + age up to ' + m.maturity_days + ' days &times; ' + m.maturity_range + '; an unknown age uses ' + m.unknown_age_days +
-      ' days. Breadth adds ' + (m.breadth_per_chain * 100) + '% per extra chain, up to ' + m.breadth_max_chains + '. ' +
-      'Bridged, staked and wrapped products, exchanges and versioned pools are excluded from the board entirely: they are not launches. ' +
-      'The live-token protocols are set aside with their market caps shown, never mixed into the ranking.</p></div>';
+    var boardCats = {};
+    rows.forEach(function (r) { if (r.category) boardCats[r.category] = true; });
+    var cats = (D.category_multiples || []).filter(function (c) { return boardCats[c.category]; }).map(function (c) {
+      return '<tr><td>' + esc(c.category) + '</td><td>' + mult(c.multiple) + '</td><td>' + c.count + '</td><td>' + mult(c.p25) + '–' + mult(c.p75) + '</td></tr>';
+    }).join('');
+    $('model').innerHTML = '<div class="card"><div class="model-grid"><div><h2>How implied value is computed</h2>' +
+      '<p style="margin-top:3px">Live-token peers are priced by category: median market-cap / TVL of live protocols in the same category, used when <b>n&gt;=4</b> (ratios ' + m.ratio_low + '–' + m.ratio_high + '). Otherwise the global median <b>' + mult(D.peer_multiple) + ' (n=' + D.peer_count + ')</b> applies.</p>' +
+      '<p style="margin-top:4px"><code>implied = round(TVL &times; category peer multiple &times; growth &times; maturity &times; breadth)</code></p>' +
+      '<p style="margin-top:4px">Growth: 7d change clamped ' + m.growth_floor + '%..' + m.growth_cap + '%, up &times;' + m.growth_weight_up + ' / down &times;' + m.growth_weight_down + '. Maturity: ' + m.maturity_floor + ' + age/' + m.maturity_days + 'd &times;' + m.maturity_range + '. Breadth: +' + (m.breadth_per_chain * 100) + '%/extra chain. Interval: p25–p75 multiples, same multipliers — interquartile range, not a price promise.</p></div>' +
+      '<div><table class="cat-table"><thead><tr><th>Category (board, n&gt;=4)</th><th>Multiple</th><th>n</th><th>p25–p75</th></tr></thead><tbody>' + cats + '</tbody></table>' +
+      '<p style="margin-top:3px;font-size:11px">Global p25–p75: ' + mult(D.peer_p25) + '–' + mult(D.peer_p75) + '. Wrapped/staked/bridged, exchanges, versioned pools excluded; live tokens set aside.</p></div></div></div>';
+  }
+  function renderSummary() {
+    $('summary').textContent = 'Watchlist ' + D.watchlist_size + '/' + D.watchlist_size + ' · ' + D.board_size + ' rows · implied = TVL x category peer multiple (n>=4, else global ' + mult(D.peer_multiple) + ') x growth x maturity x breadth';
   }
   function renderControls() {
     var cats = Array.from(new Set(rows.map(function (r) { return r.category || 'Other'; }))).sort();
@@ -193,7 +206,6 @@
   }
   function renderBoard() {
     var list = sorted(filtered());
-    var max = (list[0] && list[0].implied_value_usd) || 1;
     $('rows').innerHTML = list.map(function (r) {
       var g = r.change_7d === null ? '—' : pct(r.change_7d);
       var gc = r.change_7d === null ? '' : r.change_7d >= 0 ? 'pos' : 'neg';
@@ -232,7 +244,7 @@
     var bar = function (label, v, max) {
       return '<div class="bar-row"><span>' + label + '</span><div class="bar"><i style="width:' + Math.max(2, Math.round((v / max) * 100)) + '%"></i></div><b>' + v.toFixed(2) + '</b></div>';
     };
-    box.innerHTML = '<div class="card"><button class="close" type="button" id="close-detail">Close</button>' +
+    box.innerHTML = '<div class="card" id="detail-card"><button class="close" type="button" id="close-detail">Close</button>' +
       '<p class="kicker">Rank ' + r.rank + ' of ' + rows.length + (watchSet[r.slug] ? ' &middot; <span class="badge">Watchlist</span>' : '') + '</p>' +
       '<h2>' + esc(r.name) + '</h2>' +
       '<p class="sub">' + esc(r.category || 'Other') + ' on ' + esc((r.chains || []).join(', ') || 'an unnamed chain') + ' &middot; listed ' + esc(r.listed_at || 'date unknown') + '</p>' +
@@ -241,11 +253,12 @@
       '<div><span>Implied value</span><b>' + money(r.implied_value_usd) + '</b></div>' +
       '<div><span>Seven-day growth</span><b>' + pct(r.change_7d) + '</b></div>' +
       '<div><span>Age with no token</span><b>' + age(r.age_days) + '</b></div>' +
-      '<div><span>Peer multiple</span><b>' + D.peer_multiple + '</b></div>' +
+      '<div><span>Peer multiple</span><b>' + esc(peerLabel(r)) + '</b></div>' +
       '<div><span>Chains</span><b>' + (r.chains || []).length + '</b></div></div>' +
+      '<p class="interval">Implied interval <b>' + money(r.implied_low_usd) + ' – ' + money(r.implied_high_usd) + '</b> around ' + money(r.implied_value_usd) + '. The interval is the interquartile range (p25–p75) of comparable live-token multiples, not a price promise.</p>' +
       '<div class="bars">' + bar('Growth multiplier', mm.growth, 1.8) + bar('Maturity multiplier', mm.maturity, 1.05) + bar('Breadth multiplier', mm.breadth, 1.15) + '</div>' +
-      '<p class="sub" style="margin-top:10px">The page recomputes this row as ' + money(recomputed) + (agree ? ', the same number board.json carries.' : ', which differs from the board: the data would be stale.') + ' This is an estimate, not a price, and no token is promised.</p>' +
-      '<h3 style="margin-top:18px">Farm plan &mdash; seven steps</h3>' +
+      '<p class="sub" style="margin-top:8px">The page recomputes this row as ' + money(recomputed) + (agree ? ', the same number board.json carries.' : ', which differs from the board: the data would be stale.') + ' This is an estimate, not a price, and no token is promised.</p>' +
+      '<h3 style="margin-top:14px">Farm plan &mdash; seven steps</h3>' +
       '<ol class="steps">' + steps.map(function (s) {
         var at = s.indexOf(' Cost: ');
         return '<li><b>' + esc(at >= 0 ? s.slice(0, at) : s) + '</b><span class="cost">' + esc(at >= 0 ? s.slice(at + 1) : '') + '</span></li>';
@@ -253,10 +266,11 @@
     $('close-detail').addEventListener('click', function () { state.detail = null; writeHash(); render(); });
   }
   function render() {
-    renderChips(); renderSpotlight(); renderModel(); renderControls();
+    renderChips(); renderSpotlight(); renderModel(); renderSummary(); renderControls();
     $('board').hidden = state.view !== 'board';
     $('live').hidden = state.view !== 'live';
     $('count').hidden = state.view !== 'board';
+    $('summary').hidden = state.view !== 'board';
     $('tab-board').classList.toggle('on', state.view === 'board');
     $('tab-live').classList.toggle('on', state.view === 'live');
     renderBoard(); renderLive(); renderDetail();
