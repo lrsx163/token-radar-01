@@ -1,11 +1,13 @@
-// Token radar, model radar-4 (Node 22, standard library only).
+// Token radar, model radar-5 (Node 22, standard library only).
 //
 // Reads the sealed snapshot from /input/snapshot.json (or --input),
-// scores every clean pre-token protocol with lib/model.ts radar-4
-// (category peer multiples where n>=4, else the global median),
-// writes /output/board.json, copies dashboard/ and screenshots/ to
-// /output, and writes /output/dossier.json last with the vendored
-// make.fun library so the scorer's rebuild matches byte for byte.
+// scores every clean pre-token protocol with lib/model.ts radar-5
+// (category peer multiples where n>=4, else the global median; a
+// fitted token-odds model with held-out validation; full accounting
+// of every snapshot protocol), writes /output/board.json, copies
+// dashboard/ and screenshots/ to /output, and writes
+// /output/dossier.json last with the vendored make.fun library so
+// the scorer's rebuild matches byte for byte.
 //
 // data.js sits beside dashboard/ (not inside it) so the dossier's
 // 64 KB source text stays the dashboard's own files.
@@ -80,7 +82,10 @@ for (const name of shots) {
 
 writeFileSync(join(out, 'dossier.json'), buildDossier(out, { text_max_bytes: TEXT_MAX_BYTES, screenshots: SCREENSHOT_CAPS, dashboard: { max_files: 400, max_bytes: 4_194_304 } }));
 
+const acct = radar.accounting;
+const odds = radar.odds_model;
 process.stdout.write(
-  `token radar: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows scored (${radar.early_size} early, ${radar.live_size} live set aside), global peer multiple ${radar.peer_multiple} from ${radar.peer_count} live protocols, ${radar.category_multiples.length} category multiples\n` +
+  `token radar: ${acct.total} protocols accounted (${acct.ranked} ranked, ${acct.live_token} live-token, ${acct.excluded} excluded), watchlist ${acct.watchlist_covered}/${acct.watchlist}, global peer multiple ${radar.peer_multiple} from ${radar.peer_count} live protocols, ${radar.category_multiples.length} category multiples\n` +
+    `token radar: odds model ${odds.labelled} labelled (${odds.live_labelled} live, ${odds.pre_labelled} pre-token), held-out AUC ${odds.auc}, Brier ${odds.brier} vs base-rate ${odds.base_brier}\n` +
     `token radar: wrote ${join(out, 'board.json')}, ${join(out, 'data.js')}, ${join(out, 'dashboard')} (3 files), ${join(out, 'screenshots')} (${shots.length} images) and ${join(out, 'dossier.json')}\n`,
 );

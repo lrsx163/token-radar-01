@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Radar: pre-token protocols ranked by implied value</title>
+<title>Token Radar radar-5: implied value, fitted token odds, expected value</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <header class="top">
   <div>
-    <p class="kicker">Token Radar &middot; radar-4</p>
-    <h1>What would the token be worth?</h1>
-    <p class="sub">Every clean pre-token protocol, ranked by an implied value priced off its category's live peers. A protocol records no token &mdash; that record is not proof it has none.</p>
+    <p class="kicker">Token Radar &middot; radar-5</p>
+    <h1>What would the token be worth &mdash; and how likely is it?</h1>
+    <p class="sub">Every clean pre-token protocol ranked by implied value (category peer multiples), with fitted token odds validated out-of-fold. A protocol records no token &mdash; that record is not proof it has none.</p>
   </div>
+  <p class="strip acct" id="accounting"></p>
+  <p class="strip valid" id="validation"></p>
   <div class="chips" id="chips"></div>
 </header>
-<section class="spotlight" id="spotlight" aria-label="Top three protocols"></section>
-<section class="model" id="model"></section>
+<section class="spotlight" id="spotlight" aria-label="Top protocols"></section>
 <nav class="tabs" aria-label="Token status">
   <button id="tab-board" class="tab on" type="button">Pre-token board</button>
   <button id="tab-live" class="tab" type="button">Live tokens</button>
@@ -28,6 +29,8 @@
   <select id="chain" aria-label="Filter by chain"></select>
   <select id="sort" aria-label="Sort board">
     <option value="implied">Sort: implied value</option>
+    <option value="expected">Sort: expected value</option>
+    <option value="odds">Sort: token odds</option>
     <option value="tvl">Sort: TVL</option>
     <option value="growth">Sort: 7-day growth</option>
     <option value="age">Sort: age</option>
@@ -39,8 +42,9 @@
   <p class="summary" id="summary"></p>
   <table id="board">
     <thead><tr>
-      <th>#</th><th>Protocol</th><th>Category</th><th>Chains</th>
-      <th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th><th class="num">Implied value</th>
+      <th>#</th><th>Protocol</th><th class="hide-narrow">Category</th><th class="hide-narrow">Chains</th>
+      <th class="num">TVL</th><th class="num hide-narrow">7d</th><th class="num hide-narrow">Age</th>
+      <th class="num">Implied value</th><th class="num">Odds</th><th class="num">Expected</th>
     </tr></thead>
     <tbody id="rows"></tbody>
   </table>
@@ -53,6 +57,7 @@
     <tbody id="live-rows"></tbody>
   </table>
 </main>
+<section class="model" id="model"></section>
 <footer>
   <p id="foot"></p>
 </footer>
